@@ -1,4 +1,4 @@
-import { addTodo, toggleTodo, removeTodo, visibleTodos } from "./todo.js";
+import { addTodo, toggleTodo, removeTodo, clearCompleted, visibleTodos } from "./todo.js";
 
 let todos = [
   { id: 1, title: "Sign in to Orbi Cloud", done: true },
@@ -16,6 +16,7 @@ const status = document.querySelector("#app-status");
 const error = document.querySelector("#input-error");
 const empty = document.querySelector("#empty-list");
 const filters = document.querySelectorAll("[data-filter]");
+const clearButton = document.querySelector("#clear-completed");
 
 // Rerendering removes focused controls. Return focus to the same task or its
 // next neighbour so keyboard users can continue toggling and deleting tasks.
@@ -56,6 +57,7 @@ function render() {
     item.append(label, del);
     return item;
   }));
+  clearButton.disabled = !todos.some((todo) => todo.done);
   empty.hidden = visible.length > 0;
   empty.textContent = {
     all: "No tasks yet. Add your first task above.",
@@ -95,4 +97,11 @@ for (const button of filters) {
     status.textContent = `Showing ${filter} tasks.`;
   });
 }
+clearButton.addEventListener("click", () => {
+  if (!todos.some((todo) => todo.done)) return;
+  todos = clearCompleted(todos);
+  render();
+  status.textContent = "Completed tasks cleared.";
+  if (clearButton.disabled) input.focus();
+});
 render();
